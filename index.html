@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensory and Cupping 101 - Interactive Module</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cream: #ece6d8;
+  --cream-2: #e1d9c7;
+  --paper: #f7f1e5;
+  --ink: #241b16;
+  --ink-soft: #665348;
+  --ink-faint: #a89483;
+  --coral: #ff765f;
+  --coral-deep: #c95743;
+  --teal: #137a72;
+  --teal-soft: #d9efec;
+  --green: #6d8a58;
+  --gold: #c9983d;
+  --dark: #33231b;
+  --dark-2: #211610;
+  --dark-line: #5b4032;
+  --white: #fffaf2;
+  --shadow: 0 22px 70px rgba(36, 27, 22, 0.18);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+}
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; }
+button { border: 0; cursor: pointer; }
+#slides { position: fixed; inset: 0; }
+.slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 78px 70px 100px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+  overflow-y: auto;
+  background: var(--cream);
+}
+.slide.active { opacity: 1; pointer-events: all; }
+.slide.dark { background: var(--dark); color: var(--paper); }
+.slide.split { grid-template-columns: minmax(280px, 0.9fr) minmax(420px, 1.1fr); gap: 48px; }
+.slide.full { align-content: center; }
+.wrap { width: min(1120px, 100%); margin: 0 auto; }
+.narrow { width: min(880px, 100%); margin: 0 auto; text-align: center; }
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--coral);
+  font-weight: 800;
+  margin-bottom: 18px;
+}
+.title {
+  font-size: clamp(40px, 6vw, 78px);
+  line-height: 0.98;
+  font-weight: 850;
+  margin-bottom: 24px;
+  color: var(--ink);
+}
+.dark .title { color: var(--paper); }
+.title em {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-style: italic;
+}
+.subtitle {
+  font-size: clamp(16px, 1.8vw, 20px);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 720px;
+}
+.dark .subtitle, .dark .body { color: #d5c9ba; }
+.body {
+  font-size: clamp(14px, 1.4vw, 16px);
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.caption {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  font-weight: 800;
+}
+#nav-dots {
+  position: fixed;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  z-index: 100;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.dot.active { background: var(--coral); transform: scale(1.65); }
+#nav-arrows {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 100;
+}
+.arrow-btn, .pill-btn {
+  min-height: 42px;
+  padding: 0 22px;
+  background: rgba(255,255,255,0.88);
+  color: var(--ink);
+  border: 1px solid rgba(0,0,0,0.12);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 800;
+  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+.arrow-btn:hover, .pill-btn:hover { transform: translateY(-1px); background: var(--coral); color: white; }
+.arrow-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
+#slide-counter {
+  position: fixed;
+  right: 32px;
+  top: 28px;
+  z-index: 100;
+  color: var(--ink-faint);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  font-weight: 800;
+}
+#progress-rail {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 5px;
+  background: rgba(0,0,0,0.08);
+  z-index: 110;
+}
+#progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--teal), var(--coral));
+  transition: width 0.25s ease;
+}
+.brand-tag {
+  position: fixed;
+  left: 32px;
+  bottom: 32px;
+  z-index: 100;
+  color: var(--ink-faint);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+.dark .brand-tag { color: #b9aa98; }
+.cover-grid {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 52px;
+  align-items: center;
+  width: min(1120px, 100%);
+}
+.cover-visual {
+  min-height: 430px;
+  position: relative;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: radial-gradient(circle at 50% 42%, #5f3828 0, #312015 48%, #1c110c 100%);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.cup {
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at center, #301a12 0 42%, #ece6d8 43% 51%, #c95f4a 52% 56%, transparent 57%);
+}
+.steam {
+  position: absolute;
+  width: 120px;
+  height: 190px;
+  left: 50%;
+  top: 8%;
+  transform: translateX(-50%);
+  opacity: 0.55;
+}
+.steam span {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  height: 110px;
+  background: linear-gradient(to top, rgba(255,255,255,0), rgba(255,255,255,0.58), rgba(255,255,255,0));
+  border-radius: 50%;
+  animation: steam 3.5s ease-in-out infinite;
+}
+.steam span:nth-child(1) { left: 18px; animation-delay: 0s; }
+.steam span:nth-child(2) { left: 58px; height: 150px; animation-delay: 0.5s; }
+.steam span:nth-child(3) { left: 95px; animation-delay: 1s; }
+@keyframes steam {
+  0%,100% { transform: translateY(16px) rotate(5deg); opacity: 0.2; }
+  50% { transform: translateY(-16px) rotate(-5deg); opacity: 0.7; }
+}
+.module-map {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-top: 32px;
+}
+.map-card, .concept-card, .data-card, .quiz-card {
+  background: var(--white);
+  border: 1px solid var(--cream-2);
+  padding: 18px;
+  box-shadow: 0 12px 36px rgba(36, 27, 22, 0.08);
+}
+.map-card strong, .concept-card strong, .data-card strong {
+  display: block;
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+.map-card span, .concept-card span, .data-card span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.verb-grid, .card-grid-3, .card-grid-4 {
+  display: grid;
+  gap: 16px;
+  margin-top: 30px;
+}
+.verb-grid { grid-template-columns: repeat(4, 1fr); }
+.card-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.card-grid-4 { grid-template-columns: repeat(4, 1fr); }
+.verb {
+  min-height: 210px;
+  border: 1px solid var(--cream-2);
+  background: var(--white);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.verb .num { color: var(--coral); font-size: 12px; letter-spacing: 0.18em; font-weight: 900; }
+.verb h3 { font-size: 25px; }
+.chain {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 28px;
+}
+.chain button {
+  min-height: 120px;
+  padding: 16px;
+  background: var(--white);
+  border: 1px solid var(--cream-2);
+  color: var(--ink);
+  text-align: left;
+}
+.chain button.active { background: var(--teal-soft); border-color: var(--teal); }
+.chain-output {
+  margin-top: 18px;
+  min-height: 92px;
+  padding: 18px;
+  border-left: 4px solid var(--teal);
+  background: var(--white);
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+.tab-row, .choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 28px 0 20px;
+}
+.tab-btn, .choice-btn {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--cream-2);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 850;
+}
+.tab-btn.active, .choice-btn.active { background: var(--coral); border-color: var(--coral); color: white; }
+.explain-box {
+  background: var(--white);
+  border: 1px solid var(--cream-2);
+  padding: 24px;
+  min-height: 210px;
+  box-shadow: var(--shadow);
+}
+.explain-box h3 { font-size: 34px; margin-bottom: 12px; }
+.explain-box p, .explain-box li { color: var(--ink-soft); line-height: 1.65; }
+.system-diagram {
+  position: relative;
+  height: 470px;
+  background: var(--dark-2);
+  border: 1px solid var(--dark-line);
+  overflow: hidden;
+}
+.system-node {
+  position: absolute;
+  width: 170px;
+  min-height: 110px;
+  padding: 14px;
+  background: #f7f1e5;
+  color: var(--ink);
+  border-left: 5px solid var(--coral);
+}
+.system-node strong { display: block; margin-bottom: 8px; }
+.system-node span { color: var(--ink-soft); font-size: 13px; line-height: 1.45; }
+.node-olfaction { left: 40px; top: 58px; }
+.node-gustation { right: 40px; top: 82px; border-left-color: var(--gold); }
+.node-somato { left: 50%; bottom: 50px; transform: translateX(-50%); border-left-color: var(--teal); }
+.flavor-core {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: white;
+  background: radial-gradient(circle, var(--coral), #8a382c);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+.line { position: absolute; height: 2px; background: rgba(255,255,255,0.36); transform-origin: left center; }
+.line.a { width: 230px; left: 200px; top: 142px; transform: rotate(22deg); }
+.line.b { width: 230px; right: 210px; top: 168px; transform: rotate(158deg); }
+.line.c { width: 210px; left: 50%; bottom: 168px; transform: translateX(-50%) rotate(90deg); }
+.nose-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+  margin-top: 28px;
+}
+.nose-card {
+  background: var(--white);
+  border: 1px solid var(--cream-2);
+  padding: 22px;
+  min-height: 260px;
+  position: relative;
+  overflow: hidden;
+}
+.nose-card.active { border-color: var(--coral); box-shadow: var(--shadow); }
+.path-visual {
+  height: 110px;
+  margin: 16px 0;
+  position: relative;
+}
+.path-visual::before {
+  content: "";
+  position: absolute;
+  inset: 24px 20px;
+  border: 3px solid var(--coral);
+  border-left-color: transparent;
+  border-radius: 50%;
+}
+.path-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--coral);
+  left: 22px;
+  top: 48px;
+  animation: travel 2.4s ease-in-out infinite;
+}
+.retro .path-dot { left: auto; right: 22px; animation-direction: reverse; background: var(--teal); }
+@keyframes travel { 0% { transform: translateX(0); } 50% { transform: translateX(170px); } 100% { transform: translateX(0); } }
+.aroma-grid { display: grid; grid-template-columns: 280px 1fr; gap: 24px; margin-top: 28px; }
+.aroma-list { display: grid; gap: 10px; }
+.aroma-list button {
+  padding: 16px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: var(--paper);
+  text-align: left;
+}
+.aroma-list button.active { background: var(--coral); border-color: var(--coral); }
+.aroma-panel {
+  min-height: 320px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  padding: 28px;
+}
+.aroma-panel h3 { font-size: 42px; margin-bottom: 14px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.tag {
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.16);
+  color: var(--paper);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 850;
+}
+.taste-wheel {
+  width: min(440px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin: 22px auto;
+  position: relative;
+  background: conic-gradient(#c95743 0 72deg, #d8a437 72deg 144deg, #87a85e 144deg 216deg, #715141 216deg 288deg, #4f7874 288deg 360deg);
+  box-shadow: var(--shadow);
+}
+.taste-wheel button {
+  position: absolute;
+  width: 110px;
+  height: 44px;
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 900;
+  border: 1px solid rgba(0,0,0,0.14);
+}
+.taste-wheel button.active { background: var(--ink); color: white; }
+.taste-wheel button:nth-child(1) { left: 50%; top: 8%; transform: translateX(-50%); }
+.taste-wheel button:nth-child(2) { right: 4%; top: 38%; }
+.taste-wheel button:nth-child(3) { right: 16%; bottom: 12%; }
+.taste-wheel button:nth-child(4) { left: 16%; bottom: 12%; }
+.taste-wheel button:nth-child(5) { left: 4%; top: 38%; }
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 30px;
+}
+.compare-col {
+  background: var(--white);
+  border: 1px solid var(--cream-2);
+  padding: 24px;
+}
+.compare-col h3 { font-size: 34px; margin-bottom: 18px; }
+.compare-row {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--cream-2);
+}
+.compare-row b { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--coral-deep); }
+.mod-grid { display: grid; grid-template-columns: 300px 1fr; gap: 24px; margin-top: 28px; }
+.mod-list { display: grid; gap: 8px; }
+.mod-panel {
+  background: var(--white);
+  border: 1px solid var(--cream-2);
+  padding: 26px;
+  min-height: 300px;
+}
+.mod-meter {
+  height: 20px;
+  background: var(--cream-2);
+  margin: 18px 0;
+  position: relative;
+  overflow: hidden;
+}
+.mod-meter span { display: block; height: 100%; width: 60%; background: var(--coral); transition: width 0.25s ease; }
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 30px;
+}
+.time-card {
+  background: var(--white);
+  border-top: 5px solid var(--coral);
+  padding: 20px;
+  min-height: 240px;
+}
+.time-card h3 { margin-bottom: 10px; }
+.attribute-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-top: 30px;
+}
+.attribute-card {
+  min-height: 250px;
+  padding: 18px;
+  background: var(--white);
+  border: 1px solid var(--cream-2);
+  text-align: left;
+}
+.attribute-card.active { background: var(--teal-soft); border-color: var(--teal); }
+.attribute-card .front { display: block; }
+.attribute-card .back { display: none; color: var(--ink-soft); line-height: 1.55; margin-top: 12px; }
+.attribute-card.active .back { display: block; }
+.habit-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 26px;
+}
+.habit {
+  text-align: left;
+  padding: 16px;
+  background: var(--white);
+  border: 1px solid var(--cream-2);
+  color: var(--ink);
+}
+.habit.done { background: var(--teal-soft); border-color: var(--teal); }
+.hotspot-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 30px;
+  margin-top: 26px;
+}
+.cupping-table {
+  position: relative;
+  min-height: 420px;
+  background: radial-gradient(circle at center, #f7f1e5, #d9c9b6);
+  border: 1px solid var(--cream-2);
+}
+.table-ring {
+  position: absolute;
+  width: 290px;
+  height: 290px;
+  border-radius: 50%;
+  border: 3px solid #8e6d55;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.hotspot {
+  position: absolute;
+  width: 120px;
+  min-height: 54px;
+  padding: 9px;
+  background: var(--dark);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 850;
+}
+.hotspot.active { background: var(--coral); }
+.hs1 { left: 38px; top: 48px; }
+.hs2 { right: 52px; top: 52px; }
+.hs3 { left: 70px; bottom: 60px; }
+.hs4 { right: 80px; bottom: 66px; }
+.hs5 { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.hotspot-info {
+  background: var(--white);
+  border: 1px solid var(--cream-2);
+  padding: 22px;
+  min-height: 220px;
+}
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 26px;
+}
+.spec {
+  background: var(--white);
+  border: 1px solid var(--cream-2);
+  padding: 18px;
+  min-height: 190px;
+}
+.spec strong { display: block; font-size: 30px; color: var(--coral-deep); margin: 8px 0; }
+.stepper {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 26px;
+  margin-top: 26px;
+}
+.step-list { display: grid; gap: 8px; }
+.step-list button {
+  padding: 14px;
+  text-align: left;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: var(--paper);
+}
+.step-list button.active { background: var(--coral); }
+.step-panel {
+  min-height: 330px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  padding: 28px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 28px;
+}
+.scale {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+  margin-top: 16px;
+}
+.scale span {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--cream-2);
+  font-weight: 900;
+}
+.scenario-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 28px;
+}
+.scenario {
+  background: var(--white);
+  border: 1px solid var(--cream-2);
+  padding: 24px;
+}
+.scenario-options { display: grid; gap: 10px; margin-top: 16px; }
+.scenario-options button {
+  padding: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--cream-2);
+  text-align: left;
+}
+.scenario-options button.correct { background: var(--teal-soft); border-color: var(--teal); }
+.scenario-options button.wrong { background: #f8d9d2; border-color: var(--coral); }
+.quiz-wrap {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.6fr) minmax(420px, 1fr);
+  gap: 24px;
+  width: min(1180px, 100%);
+}
+.quiz-meta, .quiz-form {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  padding: 24px;
+}
+.learner-fields { display: grid; gap: 10px; margin-top: 18px; }
+.learner-fields label { display: grid; gap: 6px; color: #d5c9ba; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 850; }
+.learner-fields input {
+  min-height: 42px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(0,0,0,0.18);
+  color: white;
+  padding: 8px 10px;
+}
+.question { padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.14); }
+.question h3 { font-size: 16px; margin-bottom: 10px; }
+.question label { display: grid; grid-template-columns: 20px 1fr; gap: 9px; align-items: start; color: #d5c9ba; margin: 8px 0; line-height: 1.35; }
+.question input { margin-top: 2px; accent-color: var(--coral); }
+.result-box {
+  margin-top: 16px;
+  padding: 16px;
+  background: rgba(19,122,114,0.22);
+  border: 1px solid rgba(151,220,211,0.5);
+  color: #d9f4f0;
+  display: none;
+  line-height: 1.55;
+}
+.result-box.visible { display: block; }
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 88px;
+  max-width: 360px;
+  background: var(--dark-2);
+  color: white;
+  padding: 14px 16px;
+  z-index: 130;
+  box-shadow: var(--shadow);
+  transform: translateY(150%);
+  transition: transform 0.2s ease;
+}
+.toast.visible { transform: translateY(0); }
+@media (max-width: 980px) {
+  html, body { overflow: auto; }
+  #slides { position: relative; min-height: 100vh; }
+  .slide { position: relative; min-height: 100vh; display: none; padding: 72px 22px 112px; }
+  .slide.active { display: grid; }
+  .slide.split, .cover-grid, .aroma-grid, .mod-grid, .hotspot-layout, .stepper, .quiz-wrap, .scenario-grid { grid-template-columns: 1fr; }
+  .module-map, .verb-grid, .card-grid-3, .card-grid-4, .chain, .attribute-grid, .spec-grid, .timeline, .form-grid, .habit-list { grid-template-columns: 1fr; }
+  #nav-dots { display: none; }
+  #slide-counter { top: 18px; right: 18px; }
+  .brand-tag { left: 20px; bottom: 22px; }
+  .title { font-size: clamp(34px, 12vw, 58px); }
+  .cover-visual, .system-diagram, .cupping-table { min-height: 320px; }
+  .system-node { position: static; width: auto; margin: 10px; transform: none; }
+  .flavor-core, .line { display: none; }
+  .comparison, .nose-toggle { grid-template-columns: 1fr; }
+  .scale { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+<div id="progress-rail"><div id="progress-fill"></div></div>
+<div id="slide-counter">01 / 20</div>
+<div class="brand-tag">Yardstick Training</div>
+<div id="slides">
+  <section class="slide dark active" id="s0">
+    <div class="cover-grid">
+      <div>
+        <div class="eyebrow">New Hire Program</div>
+        <h1 class="title">Sensory and <em>Cupping 101.</em></h1>
+        <p class="subtitle">A self-paced foundation for tasting coffee with shared language, clearer perception, and repeatable cupping practice.</p>
+        <button class="pill-btn" onclick="goTo(1)" style="margin-top:34px;background:var(--coral);color:white;border-color:var(--coral);">Start Module</button>
+      </div>
+      <div class="cover-visual" aria-hidden="true">
+        <div class="steam"><span></span><span></span><span></span></div>
+        <div class="cup"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide full" id="s1">
+    <div class="wrap">
+      <div class="eyebrow">Learning Path</div>
+      <h1 class="title">From tasting words <em>to tasting decisions.</em></h1>
+      <p class="subtitle">This module condenses the deck into five learning moves. Work through the screens, interact with each model, then submit the final knowledge check.</p>
+      <div class="module-map">
+        <div class="map-card"><strong>01</strong><span>Define sensory assessment.</span></div>
+        <div class="map-card"><strong>02</strong><span>Understand flavor physiology.</span></div>
+        <div class="map-card"><strong>03</strong><span>Name coffee attributes.</span></div>
+        <div class="map-card"><strong>04</strong><span>Run cupping protocol.</span></div>
+        <div class="map-card"><strong>05</strong><span>Use forms and submit score.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide full" id="s2">
+    <div class="wrap">
+      <div class="eyebrow">Sensory Analysis</div>
+      <h1 class="title">A scientific discipline with <em>four jobs.</em></h1>
+      <div class="verb-grid">
+        <div class="verb"><div class="num">01</div><h3>Evokes</h3><p class="body">Creates the conditions for a real sensory response.</p></div>
+        <div class="verb"><div class="num">02</div><h3>Measures</h3><p class="body">Uses a structured method so observations can be compared.</p></div>
+        <div class="verb"><div class="num">03</div><h3>Analyzes</h3><p class="body">Looks for patterns in what trained tasters perceive.</p></div>
+        <div class="verb"><div class="num">04</div><h3>Interprets</h3><p class="body">Turns sensory data into decisions about quality, brewing, or calibration.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide full" id="s3">
+    <div class="wrap">
+      <div class="eyebrow">Why It Matters</div>
+      <h1 class="title">Sensory work protects <em>the whole value chain.</em></h1>
+      <p class="subtitle">Click each point in the chain to see how sensory assessment supports quality and consistency.</p>
+      <div class="chain" id="chain">
+        <button data-chain="farm" class="active"><strong>Farm</strong><br><span>Variety and practices</span></button>
+        <button data-chain="process"><strong>Process</strong><br><span>Fermentation and drying</span></button>
+        <button data-chain="roast"><strong>Roast</strong><br><span>Profile decisions</span></button>
+        <button data-chain="brew"><strong>Brew</strong><br><span>Recipe calibration</span></button>
+        <button data-chain="serve"><strong>Serve</strong><br><span>Guest experience</span></button>
+      </div>
+      <div class="chain-output" id="chainOutput"></div>
+    </div>
+  </section>
+
+  <section class="slide full" id="s4">
+    <div class="wrap">
+      <div class="eyebrow">Assessment Types</div>
+      <h1 class="title">Choose the test <em>for the question.</em></h1>
+      <div class="tab-row" id="typeTabs">
+        <button class="tab-btn active" data-type="difference">Difference</button>
+        <button class="tab-btn" data-type="affective">Affective</button>
+        <button class="tab-btn" data-type="descriptive">Descriptive</button>
+      </div>
+      <div class="explain-box" id="typeBox"></div>
+    </div>
+  </section>
+
+  <section class="slide split dark" id="s5">
+    <div>
+      <div class="eyebrow">Flavor Physiology</div>
+      <h1 class="title">Flavor is <em>multi-modal.</em></h1>
+      <p class="body">Coffee flavor is not taste alone. It combines smell, taste, and tactile sensations in the mouth. That is why trained tasters need both vocabulary and protocol.</p>
+    </div>
+    <div class="system-diagram">
+      <div class="line a"></div><div class="line b"></div><div class="line c"></div>
+      <div class="system-node node-olfaction"><strong>Olfaction</strong><span>Volatile aromas through nose and retronasal pathway.</span></div>
+      <div class="system-node node-gustation"><strong>Gustation</strong><span>Basic tastes detected by taste buds.</span></div>
+      <div class="system-node node-somato"><strong>Somatosensory</strong><span>Body, texture, heat, cooling, drying, and astringency.</span></div>
+      <div class="flavor-core">FLAVOR<br>PERCEPTION</div>
+    </div>
+  </section>
+
+  <section class="slide full" id="s6">
+    <div class="wrap">
+      <div class="eyebrow">Olfaction</div>
+      <h1 class="title">Two aroma pathways, <em>one cup.</em></h1>
+      <div class="nose-toggle">
+        <div class="nose-card active" data-nose="ortho"><h3>Orthonasal</h3><div class="path-visual"><span class="path-dot"></span></div><p class="body">Aromas enter through the nose as you breathe in. This is key when smelling dry grounds or the wet crust.</p></div>
+        <div class="nose-card retro" data-nose="retro"><h3>Retronasal</h3><div class="path-visual"><span class="path-dot"></span></div><p class="body">Aromas travel from the mouth and throat toward the nose while tasting. This strongly shapes flavor and aftertaste.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide dark full" id="s7">
+    <div class="wrap">
+      <div class="eyebrow">Aroma Families</div>
+      <h1 class="title">Coffee aromas come from <em>different moments.</em></h1>
+      <div class="aroma-grid">
+        <div class="aroma-list" id="aromaList">
+          <button class="active" data-aroma="sugar">Sugar Browning</button>
+          <button data-aroma="enzymatic">Enzymatic</button>
+          <button data-aroma="taints">Aromatic Taints</button>
+          <button data-aroma="dry">Dry Distillation</button>
+        </div>
+        <div class="aroma-panel" id="aromaPanel"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide full" id="s8">
+    <div class="narrow">
+      <div class="eyebrow">Gustation</div>
+      <h1 class="title">Five basic tastes <em>anchor the cup.</em></h1>
+      <p class="subtitle" style="margin:0 auto;">Click a taste to connect the basic taste to coffee examples from the lesson.</p>
+      <div class="taste-wheel" id="tasteWheel">
+        <button class="active" data-taste="sweet">Sweet</button>
+        <button data-taste="salty">Salty</button>
+        <button data-taste="sour">Sour</button>
+        <button data-taste="bitter">Bitter</button>
+        <button data-taste="umami">Umami</button>
+      </div>
+      <div class="explain-box" id="tasteBox" style="text-align:left;"></div>
+    </div>
+  </section>
+
+  <section class="slide full" id="s9">
+    <div class="wrap">
+      <div class="eyebrow">Olfaction vs Gustation</div>
+      <h1 class="title">Smell adds depth. <em>Taste identifies basics.</em></h1>
+      <div class="comparison">
+        <div class="compare-col">
+          <h3>Olfaction</h3>
+          <div class="compare-row"><b>Stimuli</b><span>Volatile, airborne compounds.</span></div>
+          <div class="compare-row"><b>Organ</b><span>Receptors in the nasal cavity.</span></div>
+          <div class="compare-row"><b>Range</b><span>A wide array of odors and aroma memories.</span></div>
+          <div class="compare-row"><b>Role</b><span>Adds complexity and depth to flavor.</span></div>
+        </div>
+        <div class="compare-col">
+          <h3>Gustation</h3>
+          <div class="compare-row"><b>Stimuli</b><span>Non-volatile, water-soluble substances.</span></div>
+          <div class="compare-row"><b>Organ</b><span>Taste buds and oral regions.</span></div>
+          <div class="compare-row"><b>Range</b><span>Sweet, sour, salty, bitter, and umami.</span></div>
+          <div class="compare-row"><b>Role</b><span>Identifies the basic taste structure of the cup.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide full" id="s10">
+    <div class="wrap">
+      <div class="eyebrow">Flavor Modulation</div>
+      <h1 class="title">Tastes change <em>each other's volume.</em></h1>
+      <p class="subtitle">Choose a relationship. The meter shows whether perception tends to rise or soften.</p>
+      <div class="mod-grid">
+        <div class="mod-list" id="modList">
+          <button class="choice-btn active" data-mod="acidSweet">Acid + Sweet</button>
+          <button class="choice-btn" data-mod="sweetAcid">Sweet + Acid</button>
+          <button class="choice-btn" data-mod="saltSweet">Salt + Sweet</button>
+          <button class="choice-btn" data-mod="bitterAcid">Bitter + Acid</button>
+        </div>
+        <div class="mod-panel" id="modPanel"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide full" id="s11">
+    <div class="wrap">
+      <div class="eyebrow">Coffee Attribute Sequence</div>
+      <h1 class="title">The cup changes from <em>dry grounds to aftertaste.</em></h1>
+      <div class="timeline">
+        <div class="time-card"><h3>Fragrance</h3><p class="body">Smell of dry coffee grounds before brewing.</p></div>
+        <div class="time-card"><h3>Aroma</h3><p class="body">Smell after water is added and while the crust is broken.</p></div>
+        <div class="time-card"><h3>Flavor</h3><p class="body">Combined taste and retronasal aromatic perception while coffee is in the mouth.</p></div>
+        <div class="time-card"><h3>Aftertaste</h3><p class="body">Lingering perception after swallowing or spitting.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide full" id="s12">
+    <div class="wrap">
+      <div class="eyebrow">Cup Attributes</div>
+      <h1 class="title">Name what you perceive, <em>then calibrate it.</em></h1>
+      <p class="subtitle">Tap cards to expand the attribute language.</p>
+      <div class="attribute-grid" id="attributeGrid">
+        <button class="attribute-card"><span class="front"><h3>Acidity</h3><p class="body">Sourness and fruitiness.</p></span><span class="back">High: crisp, lively, bright, tart. Low: soft, mellow, mild, or flat.</span></button>
+        <button class="attribute-card"><span class="front"><h3>Sweetness</h3><p class="body">Smooth, pleasant sweetness.</p></span><span class="back">May read as fruity, sugary, candy-like, or smooth without harsh defects.</span></button>
+        <button class="attribute-card"><span class="front"><h3>Bitterness</h3><p class="body">Often strongest in aftertaste.</p></span><span class="back">Can come from caffeine, quinic acid, CGAs, and other alkaloids.</span></button>
+        <button class="attribute-card"><span class="front"><h3>Body</h3><p class="body">Weight and viscosity.</p></span><span class="back">Descriptors include watery, silky, syrupy, creamy, velvety, or coating.</span></button>
+        <button class="attribute-card"><span class="front"><h3>Balance</h3><p class="body">Harmony across the cup.</p></span><span class="back">How the coffee feels from first sip through final aftertaste.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide full" id="s13">
+    <div class="wrap">
+      <div class="eyebrow">Training Habits</div>
+      <h1 class="title">Sensitivity is built by <em>repetition.</em></h1>
+      <p class="subtitle">Check the practices you already do. The goal is not perfection, it is calibration over time.</p>
+      <div class="habit-list" id="habitList">
+        <button class="habit">Taste a lot of coffee.</button>
+        <button class="habit">Participate in cupping sessions.</button>
+        <button class="habit">Give and receive peer feedback.</button>
+        <button class="habit">Try coffees from other roasters.</button>
+        <button class="habit">Taste non-coffee samples like fruit, sauces, wine, or perfume.</button>
+        <button class="habit">Build a personal vocabulary bank.</button>
+      </div>
+      <div class="chain-output" id="habitOutput">0 practices selected.</div>
+    </div>
+  </section>
+
+  <section class="slide full" id="s14">
+    <div class="wrap">
+      <div class="eyebrow">Cupping Setup</div>
+      <h1 class="title">Protocol starts before <em>the first spoon.</em></h1>
+      <p class="subtitle">Click the table hotspots to review the setup requirements.</p>
+      <div class="hotspot-layout">
+        <div class="cupping-table">
+          <div class="table-ring"></div>
+          <button class="hotspot hs1 active" data-hotspot="vessels">Vessels</button>
+          <button class="hotspot hs2" data-hotspot="water">Water</button>
+          <button class="hotspot hs3" data-hotspot="tools">Tools</button>
+          <button class="hotspot hs4" data-hotspot="room">Room</button>
+          <button class="hotspot hs5" data-hotspot="table">Table</button>
+        </div>
+        <div class="hotspot-info" id="hotspotInfo"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide full" id="s15">
+    <div class="wrap">
+      <div class="eyebrow">Protocol Targets</div>
+      <h1 class="title">Know the numbers <em>before you cup.</em></h1>
+      <div class="spec-grid">
+        <div class="spec"><span class="caption">Water TDS</span><strong>125-175</strong><p class="body">Target dissolved solids range.</p></div>
+        <div class="spec"><span class="caption">Temperature</span><strong>90-96&deg;C</strong><p class="body">Hot water range for cupping.</p></div>
+        <div class="spec"><span class="caption">Ratio</span><strong>8.25 g</strong><p class="body">Coffee to 150 mL water.</p></div>
+        <div class="spec"><span class="caption">Sample Roast</span><strong>8-12 min</strong><p class="body">Agtron 63 +/- 2 roasted.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide dark full" id="s16">
+    <div class="wrap">
+      <div class="eyebrow">Cupping Workflow</div>
+      <h1 class="title">Move through the table <em>in order.</em></h1>
+      <div class="stepper">
+        <div class="step-list" id="stepList">
+          <button class="active" data-step="0">01 Weigh and grind</button>
+          <button data-step="1">02 Add water</button>
+          <button data-step="2">03 Break crust</button>
+          <button data-step="3">04 Skim</button>
+          <button data-step="4">05 Liquor and assess</button>
+        </div>
+        <div class="step-panel" id="stepPanel"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide full" id="s17">
+    <div class="wrap">
+      <div class="eyebrow">Forms and Scales</div>
+      <h1 class="title">Use the form that matches <em>the decision.</em></h1>
+      <div class="form-grid">
+        <div class="concept-card"><strong>Descriptive Form</strong><span>Objective profiling of sensory attributes. Uses trained, skilled, calibrated panelists and intensity ratings such as a 15-point scale.</span><div class="scale"><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span><span>11</span><span>13</span><span>15</span><span>Max</span></div></div>
+        <div class="concept-card"><strong>Affective Form</strong><span>Subjective acceptance, liking, preference, or emotional response. Often used with consumers or unskilled panels.</span><div class="scale"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide full" id="s18">
+    <div class="wrap">
+      <div class="eyebrow">Practice Calibration</div>
+      <h1 class="title">Pick the best tool <em>for the job.</em></h1>
+      <div class="scenario-grid">
+        <div class="scenario">
+          <h3>Scenario A</h3>
+          <p class="body">You need to describe intensity and specific attributes for a new coffee sample with trained panelists.</p>
+          <div class="scenario-options" data-scenario="a">
+            <button data-correct="true">Use a descriptive test.</button>
+            <button>Use only an affective preference test.</button>
+          </div>
+        </div>
+        <div class="scenario">
+          <h3>Scenario B</h3>
+          <p class="body">You need to know whether consumers like one coffee more than another.</p>
+          <div class="scenario-options" data-scenario="b">
+            <button>Use only cupping setup notes.</button>
+            <button data-correct="true">Use an affective test.</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide dark" id="s19">
+    <div class="quiz-wrap">
+      <div class="quiz-meta">
+        <div class="eyebrow">Knowledge Check</div>
+        <h1 class="title" style="font-size:clamp(40px,5vw,68px);">Submit your <em>score.</em></h1>
+        <p class="body">Answer all questions. The result saves locally and can post to Google Forms once the form action and entry fields are configured.</p>
+        <div class="learner-fields">
+          <label>Name<input id="learnerName" autocomplete="name"></label>
+          <label>Email<input id="learnerEmail" type="email" autocomplete="email"></label>
+          <label>Team / Store<input id="learnerTeam"></label>
+        </div>
+        <div class="result-box" id="resultBox"></div>
+        <div class="choice-row">
+          <button class="pill-btn" id="downloadCsv" type="button">Download CSV</button>
+          <button class="pill-btn" id="copyResult" type="button">Copy Result</button>
+        </div>
+      </div>
+      <form class="quiz-form" id="quizForm">
+        <div id="questionList"></div>
+        <button class="pill-btn" type="submit" style="background:var(--coral);color:white;border-color:var(--coral);margin-top:12px;">Submit Score</button>
+      </form>
+    </div>
+  </section>
+</div>
+<div id="nav-dots"></div>
+<div id="nav-arrows">
+  <button class="arrow-btn" id="prevBtn">Previous</button>
+  <button class="arrow-btn" id="nextBtn">Next</button>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const TOTAL = 20;
+const STORAGE_KEY = 'sensory-cupping-interactive-v1-progress';
+const RESULTS_KEY = 'sensory-cupping-interactive-v1-results';
+const GOOGLE_FORM = {
+  formAction: '',
+  fields: {
+    name: '',
+    email: '',
+    team: '',
+    score: '',
+    total: '',
+    percent: '',
+    answers: '',
+    completedAt: ''
+  }
+};
+let current = Number(localStorage.getItem(STORAGE_KEY + ':current') || 0);
+let visited = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY + ':visited') || '[]'));
+const chainData = {
+  farm: 'At origin, sensory work helps connect variety, farm practice, and processing choices to what will later show up in the cup.',
+  process: 'During processing, sensory checks can reveal fermentation, drying, storage, or taint issues before they become customer-facing defects.',
+  roast: 'In roasting, sensory assessment confirms whether the profile expresses the coffee potential or needs adjustment.',
+  brew: 'In brewing, sensory feedback guides recipe decisions like grind, ratio, extraction, and strength.',
+  serve: 'At service, sensory calibration keeps quality consistent across people, shifts, and stores.'
+};
+const typeData = {
+  difference: ['Difference Test', 'Use this when the question is: are these coffees perceptibly different, and how large is the difference?'],
+  affective: ['Affective Test', 'Use this when the question is: how much is this coffee liked or preferred? This is usually consumer-facing and subjective.'],
+  descriptive: ['Descriptive Test', 'Use this when the question is: what specific sensory attributes are present, and how intense are they? This is objective and panel-based.']
+};
+const aromaData = {
+  sugar: ['Sugar Browning', 'Aromas developed during roasting.', ['Caramel-like', 'Chocolate', 'Nutty']],
+  enzymatic: ['Enzymatic', 'Aromas tied to reactions inside the coffee bean during growth.', ['Floral', 'Fruity', 'Herbal']],
+  taints: ['Aromatic Taints', 'Defects caused by improper processing, storage, or roasting.', ['Earthy', 'Fermented', 'Phenolic']],
+  dry: ['Dry Distillation', 'Aromas shaped by origin, processing, and roast method under heat.', ['Spicy', 'Resinous', 'Pyrolytic']]
+};
+const tasteData = {
+  sweet: ['Sweet', 'In coffee, sweetness can connect to sucrose, fruity impressions, sugary qualities, or candy-like notes.'],
+  salty: ['Salty', 'Minerals can contribute salty perception, though it is usually not the lead taste in coffee.'],
+  sour: ['Sour', 'Organic acids and lighter roasts can contribute perceived sourness or fruit-like acidity.'],
+  bitter: ['Bitter', 'Caffeine, CGAs, quinic acid, and other alkaloids can contribute bitterness, often in the aftertaste.'],
+  umami: ['Umami', 'Amino acids are tied to umami perception, though it is usually more subtle in coffee language.']
+};
+const modData = {
+  acidSweet: ['Acid can increase perceived sweetness.', '70%', 'A bright coffee may make fruit-like sweetness feel louder.'],
+  sweetAcid: ['Sweet can decrease perceived acidity.', '38%', 'Sweetness can soften sharpness and make acidity feel rounder.'],
+  saltSweet: ['Salt can increase perceived sweetness.', '76%', 'Small salt perception can make sweetness seem more pronounced.'],
+  bitterAcid: ['Bitter can reduce perceived acidity.', '32%', 'Bitterness can mask or dull acidic brightness.']
+};
+const hotspotData = {
+  vessels: ['Cupping Vessels', 'Use tempered glass or ceramic vessels, 200-350 mL, identical in volume, dimensions, and material.'],
+  water: ['Water', 'Control water quality, hardness, alkalinity, pH, and temperature before cupping.'],
+  tools: ['Tools', 'Prepare spoons, bowls, lids, rinse cups, timer, scale, grinder, forms, and hot water equipment.'],
+  room: ['Room', 'Use a well-lit space with limited distractions. Control odor, noise, temperature, and humidity.'],
+  table: ['Table', 'Use a spacious table at a comfortable height for all cuppers.']
+};
+const steps = [
+  ['Weigh and grind', 'Weigh coffee as whole beans, grind each bowl separately, cover with a lid, and assess dry fragrance.'],
+  ['Add water', 'Pour hot water up to the rim or dome. Keep the crust undisturbed for 3-5 minutes.'],
+  ['Break crust', 'Break the crust and stir around three times to release vapors. Assess aroma at this moment.'],
+  ['Skim', 'Skim the foam that forms on top using two spoons. Keep the table clean and consistent.'],
+  ['Liquor and assess', 'Aspirate and assess flavor, aftertaste, acidity, sweetness, and mouthfeel at different temperatures as the coffee cools.']
+];
+const quiz = [
+  ['Sensory analysis is a discipline that evokes, measures, analyzes, and what else?', ['Roasts', 'Interprets', 'Markets', 'Packages'], 1],
+  ['Which set is central to coffee sensory analysis?', ['Olfaction, gustation, and somatosensory perception', 'Vision and audition only', 'Packaging and branding', 'Machine readings only'], 0],
+  ['Fragrance refers to what?', ['Dry coffee grounds before brewing', 'Only aftertaste', 'Consumer preference', 'Water hardness'], 0],
+  ['Retronasal olfaction happens when aromas travel where?', ['From mouth/throat toward the nose', 'Only through the eyes', 'Only through the spoon', 'From grinder burrs'], 0],
+  ['Which test identifies, describes, and quantifies sensory attributes?', ['Affective', 'Difference', 'Descriptive', 'Preference only'], 2],
+  ['The deck lists the cupping ratio as:', ['8.25 g coffee to 150 mL water', '15 g coffee to 8.25 mL water', '20 g coffee to 100 mL water', '5 g coffee to 250 mL water'], 0],
+  ['During cupping, the crust is left undisturbed for:', ['30 seconds', '1 minute', '3-5 minutes', '15 minutes'], 2],
+  ['Affective tests are mostly used to understand:', ['Liking or preference', 'Agtron reading', 'Water TDS', 'Taste bud anatomy'], 0],
+  ['Body and mouthfeel describe:', ['Viscosity, weight, texture, and tactile sensations', 'Only aroma intensity', 'Only acidity', 'Only roast color'], 0],
+  ['A balanced coffee refers to:', ['Harmony across the experience from first taste to aftertaste', 'The highest bitterness score', 'The darkest roast', 'The lowest acidity possible'], 0]
+];
+function $(sel) { return document.querySelector(sel); }
+function $all(sel) { return Array.from(document.querySelectorAll(sel)); }
+function toast(text) {
+  const t = $('#toast');
+  t.textContent = text;
+  t.classList.add('visible');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove('visible'), 2300);
+}
+function initNav() {
+  const dots = $('#nav-dots');
+  dots.innerHTML = Array.from({length: TOTAL}, (_, i) => `<button class="dot" aria-label="Go to screen ${i + 1}" onclick="goTo(${i})"></button>`).join('');
+  $('#prevBtn').addEventListener('click', () => goTo(current - 1));
+  $('#nextBtn').addEventListener('click', () => goTo(current + 1));
+  document.addEventListener('keydown', e => {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight') goTo(current + 1);
+    if (e.key === 'ArrowLeft') goTo(current - 1);
+  });
+}
+function goTo(index) {
+  current = Math.max(0, Math.min(TOTAL - 1, index));
+  $all('.slide').forEach((s, i) => s.classList.toggle('active', i === current));
+  $all('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+  visited.add(current);
+  localStorage.setItem(STORAGE_KEY + ':current', String(current));
+  localStorage.setItem(STORAGE_KEY + ':visited', JSON.stringify([...visited]));
+  $('#slide-counter').textContent = String(current + 1).padStart(2, '0') + ' / ' + TOTAL;
+  $('#prevBtn').disabled = current === 0;
+  $('#nextBtn').disabled = current === TOTAL - 1;
+  $('#progress-fill').style.width = Math.round((visited.size / TOTAL) * 100) + '%';
+}
+function setupInteractions() {
+  $('#chainOutput').textContent = chainData.farm;
+  $('#chain').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-chain]');
+    if (!btn) return;
+    $all('#chain button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    $('#chainOutput').textContent = chainData[btn.dataset.chain];
+  });
+  renderType('difference');
+  $('#typeTabs').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-type]');
+    if (!btn) return;
+    $all('#typeTabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderType(btn.dataset.type);
+  });
+  renderAroma('sugar');
+  $('#aromaList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-aroma]');
+    if (!btn) return;
+    $all('#aromaList button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderAroma(btn.dataset.aroma);
+  });
+  renderTaste('sweet');
+  $('#tasteWheel').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-taste]');
+    if (!btn) return;
+    $all('#tasteWheel button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTaste(btn.dataset.taste);
+  });
+  renderMod('acidSweet');
+  $('#modList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-mod]');
+    if (!btn) return;
+    $all('#modList button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMod(btn.dataset.mod);
+  });
+  $all('.attribute-card').forEach(card => card.addEventListener('click', () => card.classList.toggle('active')));
+  $('#habitList').addEventListener('click', e => {
+    const btn = e.target.closest('.habit');
+    if (!btn) return;
+    btn.classList.toggle('done');
+    const count = $all('.habit.done').length;
+    $('#habitOutput').textContent = count + ' practice' + (count === 1 ? '' : 's') + ' selected.';
+  });
+  renderHotspot('vessels');
+  $all('.hotspot').forEach(btn => btn.addEventListener('click', () => {
+    $all('.hotspot').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderHotspot(btn.dataset.hotspot);
+  }));
+  renderStep(0);
+  $('#stepList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-step]');
+    if (!btn) return;
+    $all('#stepList button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderStep(Number(btn.dataset.step));
+  });
+  $all('.scenario-options button').forEach(btn => btn.addEventListener('click', () => {
+    const group = btn.parentElement;
+    group.querySelectorAll('button').forEach(b => b.classList.remove('correct', 'wrong'));
+    btn.classList.add(btn.dataset.correct ? 'correct' : 'wrong');
+  }));
+}
+function renderType(key) {
+  const d = typeData[key];
+  $('#typeBox').innerHTML = `<h3>${d[0]}</h3><p>${d[1]}</p>`;
+}
+function renderAroma(key) {
+  const d = aromaData[key];
+  $('#aromaPanel').innerHTML = `<h3>${d[0]}</h3><p class="body">${d[1]}</p><div class="tag-row">${d[2].map(x => `<span class="tag">${x}</span>`).join('')}</div>`;
+}
+function renderTaste(key) {
+  const d = tasteData[key];
+  $('#tasteBox').innerHTML = `<h3>${d[0]}</h3><p>${d[1]}</p>`;
+}
+function renderMod(key) {
+  const d = modData[key];
+  $('#modPanel').innerHTML = `<h3>${d[0]}</h3><div class="mod-meter"><span style="width:${d[1]}"></span></div><p class="body">${d[2]}</p>`;
+}
+function renderHotspot(key) {
+  const d = hotspotData[key];
+  $('#hotspotInfo').innerHTML = `<h3>${d[0]}</h3><p class="body">${d[1]}</p>`;
+}
+function renderStep(index) {
+  const d = steps[index];
+  $('#stepPanel').innerHTML = `<div class="caption">Step ${String(index + 1).padStart(2, '0')}</div><h3 style="font-size:42px;margin:12px 0 14px;">${d[0]}</h3><p class="body">${d[1]}</p>`;
+}
+function initQuiz() {
+  $('#questionList').innerHTML = quiz.map((q, i) => `<div class="question"><h3>${i + 1}. ${q[0]}</h3>${q[1].map((o, j) => `<label><input type="radio" name="q${i}" value="${j}"><span>${o}</span></label>`).join('')}</div>`).join('');
+  $('#quizForm').addEventListener('submit', submitQuiz);
+  $('#downloadCsv').addEventListener('click', downloadCsv);
+  $('#copyResult').addEventListener('click', copyResult);
+}
+async function submitQuiz(e) {
+  e.preventDefault();
+  const answers = [];
+  let missing = false;
+  quiz.forEach((q, i) => {
+    const selected = document.querySelector(`input[name="q${i}"]:checked`);
+    if (!selected) missing = true;
+    answers[i] = selected ? Number(selected.value) : null;
+  });
+  if (missing) { toast('Answer all questions first.'); return; }
+  const score = answers.reduce((sum, ans, i) => sum + (ans === quiz[i][2] ? 1 : 0), 0);
+  const percent = Math.round((score / quiz.length) * 100);
+  const result = {
+    module: 'Sensory and Cupping 101 Interactive',
+    name: $('#learnerName').value.trim(),
+    email: $('#learnerEmail').value.trim(),
+    team: $('#learnerTeam').value.trim(),
+    score,
+    total: quiz.length,
+    percent,
+    answers: answers.join('|'),
+    completedAt: new Date().toISOString()
+  };
+  const results = getResults();
+  results.push(result);
+  localStorage.setItem(RESULTS_KEY, JSON.stringify(results));
+  const status = await submitToGoogle(result);
+  $('#resultBox').classList.add('visible');
+  $('#resultBox').innerHTML = `<strong>Score: ${score}/${quiz.length} (${percent}%)</strong><br>${status}`;
+}
+async function submitToGoogle(result) {
+  if (!GOOGLE_FORM.formAction || Object.values(GOOGLE_FORM.fields).some(v => !v)) {
+    return 'Saved locally. Google Forms is not connected yet; add the form action and entry IDs in the HTML config.';
+  }
+  const body = new URLSearchParams();
+  body.append(GOOGLE_FORM.fields.name, result.name);
+  body.append(GOOGLE_FORM.fields.email, result.email);
+  body.append(GOOGLE_FORM.fields.team, result.team);
+  body.append(GOOGLE_FORM.fields.score, String(result.score));
+  body.append(GOOGLE_FORM.fields.total, String(result.total));
+  body.append(GOOGLE_FORM.fields.percent, String(result.percent));
+  body.append(GOOGLE_FORM.fields.answers, result.answers);
+  body.append(GOOGLE_FORM.fields.completedAt, result.completedAt);
+  try {
+    await fetch(GOOGLE_FORM.formAction, { method: 'POST', mode: 'no-cors', body });
+    return 'Saved locally and sent to the configured Google Form.';
+  } catch (err) {
+    return 'Saved locally. Google Forms submission was blocked, so use CSV as backup.';
+  }
+}
+function getResults() {
+  try { return JSON.parse(localStorage.getItem(RESULTS_KEY) || '[]'); } catch (e) { return []; }
+}
+function downloadCsv() {
+  const rows = getResults();
+  if (!rows.length) { toast('No saved results yet.'); return; }
+  const headers = ['module','name','email','team','score','total','percent','answers','completedAt'];
+  const csv = [headers.join(',')].concat(rows.map(r => headers.map(h => `"${String(r[h] || '').replaceAll('"','""')}"`).join(','))).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'sensory-cupping-results.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+async function copyResult() {
+  const latest = getResults().at(-1);
+  if (!latest) { toast('No saved result yet.'); return; }
+  const text = `${latest.module}\nName: ${latest.name}\nEmail: ${latest.email}\nTeam: ${latest.team}\nScore: ${latest.score}/${latest.total} (${latest.percent}%)\nCompleted: ${latest.completedAt}`;
+  try { await navigator.clipboard.writeText(text); toast('Latest result copied.'); }
+  catch (e) { toast('Clipboard unavailable. Use CSV instead.'); }
+}
+initNav();
+setupInteractions();
+initQuiz();
+goTo(current);
+</script>
+</body>
+</html>
